@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.1.1+cu121 #AI engine that will run the model on GPU, +cu121 picks the GPU version of PyTorch 2.1.1.
+torchaudio==2.1.1+cu121 #Pytorch's audio tools, loading, saving, changing sample rates, etc.
+numpy==1.26.2 #Numpy is a dependency of Pytorch, fast maths on big lists of numbers. Audio is a long list of numbers.
+scipy==1.11.4 #Dependency for scientific maths, like audio filters.
+librosa==0.10.1 #Librosa is an audio analysis toolkit.
+soundfile==0.12.1 #Soundfile reads and writes audio files such as WAV and FLAC.
+omegaconf==2.3.0 #OmegaConf reads the AI model's settings file.
+pandas==2.1.3 #Handles tables of data.
+matplotlib==3.8.1 #Draws charts.
+rich==13.7.0 #Rich creates coloured text in the terminal.
+tabulate==0.8.10 #Tabulate prints tables into the terminal.
+tqdm==4.66.1 #Creates progress bars.
+zeus==0.17.0 #Zeus measures the GPU energy usage and can cap power.
