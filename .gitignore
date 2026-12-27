@@ -3,3 +3,7 @@ __pycache__/
 *.wav
 *.flac
 energy_log.*
+model_repo/
+build/
+dist/
+*.spec

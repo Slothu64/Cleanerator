@@ -1,22 +1,31 @@
 # needed on windows or the AI model wont load. Because the model was trained on a linux machine, 
 # it uses PosixPath, which is not available on Windows. This line makes it available.
 import pathlib
-from unittest import result
-from gradio_client import file
-
-from zeus import monitor
-
-from zeus import monitor
 pathlib.PosixPath = pathlib.WindowsPath
 
 import sys
 import os
+import atexit
 import math
 import datetime
 import torch
 import torchaudio
 from zeus.monitor import ZeusMonitor
+import resemble_enhance.enhancer.inference
 from resemble_enhance.enhancer.inference import denoise, enhance
+
+# This uses the AI model that build.bat downloaded (the exe has it inside it).
+# Without this it needs Git to download the model.
+
+model_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_repo", "enhancer_stage2")
+if os.path.exists(model_folder):
+    resemble_enhance.enhancer.inference.download = lambda: pathlib.Path(model_folder)
+
+# This is only for the exe, it saves the log next to the exe and keeps the window open at the end.
+
+if getattr(sys, "frozen", False):
+    os.chdir(os.path.dirname(sys.executable))
+    atexit.register(input, "Press enter to exit.")
 
 # settings for zeus energy, 
 # it limits the gpu to 2500 watts of energy usage.
@@ -69,12 +78,14 @@ def choose_mode(audio, sample_rate):
     sample = audio[:sample_rate * 5]
     sample_seconds = len(sample) / sample_rate
     for test_mode in ["high", "balanced", "fast"]:
-        monitor.begin_window("test")
+        monitor.begin_window("test", restart=True)
+        run_model(sample, sample_rate, test_mode)
+        result = monitor.end_window("test")
         per_minute = result.total_energy / sample_seconds * 60
         print("  test " + test_mode + ": " + str(round(per_minute)) + " watts per minute")
         if per_minute <= energy_limit:
             return test_mode
-        return "fast"
+    return "fast"
 
 
 # write_log adds one line to the CSV log per cleaned file, which opens in Excel.
@@ -109,7 +120,7 @@ def clean_file(file):
         used_mode = choose_mode(audio, sample_rate)
     print("  mode: " + used_mode)
 
-    monitor.begin_window("clean")
+    monitor.begin_window("clean", restart=True)
     cleaned_audio, new_sample_rate = run_model(audio, sample_rate, used_mode)
     result = monitor.end_window("clean")
     energy = round(result.total_energy, 1)
